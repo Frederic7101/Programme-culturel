@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Programme TV</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-timeline">
+  <header class="header">
+    <nav class="nav-dates">
+      <div class="nav-date-buttons">
+        <button type="button" id="btn-yesterday" class="nav-btn">Hier</button>
+        <button type="button" id="btn-today" class="nav-btn nav-btn-primary">Aujourd'hui</button>
+        <button type="button" id="btn-tomorrow" class="nav-btn">Demain</button>
+      </div>
+      <div class="nav-date-picker">
+        <label for="date-picker">Date</label>
+        <input type="date" id="date-picker" />
+      </div>
+    </nav>
+  </header>
+
+  <main class="main">
+    <p id="loading" class="loading">Chargement du programme…</p>
+    <p id="error" class="error" hidden></p>
+
+    <section id="timeline-section" class="timeline-section" hidden>
+      <h2 id="title-date" class="title-date"></h2>
+      <div class="timeline-axes">
+        <div class="timeline-hours">
+          <span>21h</span><span>22h</span><span>23h</span><span>00h</span><span>1h</span>
+        </div>
+      </div>
+      <div class="timeline-scroll">
+        <div id="timeline" class="timeline"></div>
+        <hr class="vod-sep" id="vod-sep" hidden>
+        <section class="vod-section" id="vod-section" hidden>
+          <h3 class="vod-title">Les nouveautés sur vos plateformes de streaming (VOD) préférées</h3>
+          <div class="vod-columns">
+            <div class="vod-col">
+              <h4 class="vod-platform"><img id="vod-netflix-logo" class="vod-platform-logo" src="" alt=""><span>Netflix</span></h4>
+              <div id="vod-netflix" class="vod-list"></div>
+            </div>
+            <div class="vod-col">
+              <h4 class="vod-platform"><img id="vod-prime-logo" class="vod-platform-logo" src="" alt=""><span>Prime Video</span></h4>
+              <div id="vod-prime" class="vod-list"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="popup" class="popup" hidden aria-modal="true" role="dialog" aria-hidden="true">
+    <div class="popup-backdrop"></div>
+    <div class="popup-content">
+      <button type="button" class="popup-close" aria-label="Fermer">&times;</button>
+      <div id="popup-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

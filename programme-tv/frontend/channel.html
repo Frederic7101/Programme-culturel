@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Programme chaîne – Programme TV</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-channel">
+  <header class="header">
+    <h1>Programme TV</h1>
+    <nav>
+      <a href="index.html" class="nav-link">Grille du jour</a>
+      <span id="channel-name" class="nav-channel"></span>
+      <label for="date-picker">Date</label>
+      <input type="date" id="date-picker" />
+    </nav>
+  </header>
+
+  <main class="main">
+    <p id="loading" class="loading">Chargement…</p>
+    <p id="error" class="error" hidden></p>
+    <section id="channel-section" class="channel-detail" hidden>
+      <div id="channel-header" class="channel-header"></div>
+      <ul id="program-list" class="program-list"></ul>
+    </section>
+  </main>
+
+  <script>
+(function () {
+  "use strict";
+
+  const API_BASE = "";
+  const params = new URLSearchParams(window.location.search);
+  const channelId = params.get("id") || "";
+  const dateParam = params.get("date") || "";
+
+  const loadingEl = document.getElementById("loading");
+  const errorEl = document.getElementById("error");
+  const channelSection = document.getElementById("channel-section");
+  const channelHeader = document.getElementById("channel-header");
+  const programList = document.getElementById("program-list");
+  const channelNameEl = document.getElementById("channel-name");
+  const datePicker = document.getElementById("date-picker");
+
+  function setDate(val) {
+    datePicker.value = val || new Date().toISOString().slice(0, 10);
+  }
+
+  function showLoading(show) {
+    loadingEl.style.display = show ? "block" : "none";
+    if (show) errorEl.hidden = true;
+  }
+
+  function showError(msg) {
+    errorEl.textContent = msg;
+    errorEl.hidden = false;
+    channelSection.hidden = true;
+  }
+
+  function formatTime(isoStr) {
+    if (!isoStr) return "";
+    var d = new Date(isoStr);
+    return isNaN(d.getTime()) ? "" : d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function escapeHtml(s) {
+    var div = document.createElement("div");
+    div.textContent = s;
+    return div.innerHTML;
+  }
+
+  function loadChannel() {
+    if (!channelId) {
+      showError("Chaîne non précisée.");
+      return;
+    }
+    var dateVal = datePicker.value || dateParam || new Date().toISOString().slice(0, 10);
+    showLoading(true);
+    fetch(API_BASE + "/api/programme-tv/chaine/" + encodeURIComponent(channelId) + "?date_jour=" + encodeURIComponent(dateVal))
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status === 502 ? "Service temporairement indisponible." : "Erreur " + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        showLoading(false);
+        var ch = data.channel || {};
+        channelNameEl.textContent = ch.name || "Chaîne " + channelId;
+        channelHeader.innerHTML = "";
+        if (ch.logo) {
+          var img = document.createElement("img");
+          img.src = ch.logo;
+          img.alt = "";
+          channelHeader.appendChild(img);
+        }
+        var title = document.createElement("span");
+        title.textContent = (ch.name || "Chaîne " + channelId) + " – " + (data.date ? new Date(data.date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : "");
+        channelHeader.appendChild(title);
+
+        programList.innerHTML = "";
+        (ch.programs || []).forEach(function (prog) {
+          var li = document.createElement("li");
+          li.innerHTML =
+            "<span class=\"prog-time\">" + formatTime(prog.start) + "</span>" +
+            "<div class=\"prog-info\">" +
+              "<div class=\"prog-title\">" + escapeHtml(prog.title || "") + "</div>" +
+              (prog.type ? "<div class=\"prog-type\">" + escapeHtml(prog.type) + "</div>" : "") +
+              (prog.description ? "<div class=\"prog-desc\">" + escapeHtml(prog.description) + "</div>" : "") +
+            "</div>" +
+            (prog.thumbnail ? "<img class=\"prog-thumb\" src=\"" + escapeHtml(prog.thumbnail) + "\" alt=\"\">" : "");
+          programList.appendChild(li);
+        });
+        channelSection.hidden = false;
+      })
+      .catch(function (err) {
+        showLoading(false);
+        showError(err.message || "Impossible de charger le programme.");
+      });
+  }
+
+  datePicker.addEventListener("change", loadChannel);
+  setDate(dateParam);
+  loadChannel();
+})();
+  </script>
+</body>
+</html>
